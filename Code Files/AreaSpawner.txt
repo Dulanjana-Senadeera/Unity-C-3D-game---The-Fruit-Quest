@@ -1,0 +1,67 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class AreaSpawner : MonoBehaviour
+{
+    [Header("Fruits")]
+    public GameObject[] fruitPrefabs;
+    public int fruitsPerSecond = 2;
+    public float fruitSpawnDelay = 0.2f; // Delay between individual fruit spawns
+
+    [Header("Equipments")]
+    public GameObject[] equipmentPrefabs;
+    public int equipmentsPerSecond = 1;
+    public float equipmentSpawnDelay = 0.3f; // Delay between individual equipment spawns
+
+    [Header("Spawning Area Settings")]
+    [Tooltip("Radius of the circular area around the spawner.")]
+    public float spawnRadius = 5f;
+
+    [Tooltip("Lifetime of spawned objects.")]
+    public float objectLifetime = 5f;
+
+    void Start()
+    {
+        StartCoroutine(SpawnFruitLoop());
+        StartCoroutine(SpawnEquipmentLoop());
+    }
+
+    IEnumerator SpawnFruitLoop()
+    {
+        while (true)
+        {
+            for (int i = 0; i < fruitsPerSecond; i++)
+            {
+                SpawnInsideCircle(fruitPrefabs);
+                yield return new WaitForSeconds(fruitSpawnDelay);
+            }
+            yield return new WaitForSeconds(1f - fruitsPerSecond * fruitSpawnDelay); // Balance to ~1s
+        }
+    }
+
+    IEnumerator SpawnEquipmentLoop()
+    {
+        while (true)
+        {
+            for (int i = 0; i < equipmentsPerSecond; i++)
+            {
+                SpawnInsideCircle(equipmentPrefabs);
+                yield return new WaitForSeconds(equipmentSpawnDelay);
+            }
+            yield return new WaitForSeconds(1f - equipmentsPerSecond * equipmentSpawnDelay); // Balance to ~1s
+        }
+    }
+
+    void SpawnInsideCircle(GameObject[] prefabs)
+    {
+        if (prefabs.Length == 0) return;
+
+        Vector2 randomPoint = Random.insideUnitCircle * spawnRadius;
+        Vector3 spawnPosition = transform.position + new Vector3(randomPoint.x, 0f, randomPoint.y);
+
+        GameObject prefab = prefabs[Random.Range(0, prefabs.Length)];
+        GameObject clone = Instantiate(prefab, spawnPosition, Quaternion.identity);
+        Destroy(clone, objectLifetime);
+    }
+}

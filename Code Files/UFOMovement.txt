@@ -1,0 +1,77 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class NewBehaviourScript : MonoBehaviour
+{
+    [Header("Movement Settings")]
+    public float moveSpeed = 10f;
+    public float turnSpeed = 100f;
+    public float verticalSpeed = 5f; // New vertical movement speed
+
+    private Transform mainCamera;
+    private Vector3 cameraInitialOffset;
+    private Quaternion cameraInitialRotation;
+
+    void Start()
+    {
+        // Cache the main camera transform
+        mainCamera = Camera.main.transform;
+
+        // Save initial offset and rotation relative to UFO
+        cameraInitialOffset = mainCamera.position - transform.position;
+        cameraInitialRotation = Quaternion.Inverse(transform.rotation) * mainCamera.rotation;
+    }
+
+    void Update()
+    {
+        HandleMovement();
+        UpdateCameraPosition();
+    }
+
+    void HandleMovement()
+    {
+        // Move forward
+        if (Input.GetKey(KeyCode.V))
+        {
+            transform.Translate(Vector3.forward * moveSpeed * Time.deltaTime);
+        }
+
+        // Move backward
+        if (Input.GetKey(KeyCode.B))
+        {
+            transform.Translate(-Vector3.forward * moveSpeed * Time.deltaTime);
+        }
+
+        // Turn left
+        if (Input.GetKey(KeyCode.F))
+        {
+            transform.Rotate(Vector3.up, -turnSpeed * Time.deltaTime);
+        }
+
+        // Turn right
+        if (Input.GetKey(KeyCode.C))
+        {
+            transform.Rotate(Vector3.up, turnSpeed * Time.deltaTime);
+        }
+
+        // Move up
+        if (Input.GetKey(KeyCode.H))
+        {
+            transform.Translate(Vector3.up * verticalSpeed * Time.deltaTime);
+        }
+
+        // Move down
+        if (Input.GetKey(KeyCode.N))
+        {
+            transform.Translate(-Vector3.up * verticalSpeed * Time.deltaTime);
+        }
+    }
+
+    void UpdateCameraPosition()
+    {
+        // Keep camera exactly behind UFO as in scene
+        mainCamera.position = transform.position + transform.rotation * cameraInitialOffset;
+        mainCamera.rotation = transform.rotation * cameraInitialRotation;
+    }
+}
